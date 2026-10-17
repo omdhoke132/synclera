@@ -10,7 +10,7 @@ RUN npm install --no-audit --no-fund && npm run build
 FROM php:8.3-apache-bookworm
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git unzip libcurl4-openssl-dev libicu-dev libonig-dev libzip-dev \
+    ca-certificates git unzip libcurl4-openssl-dev libicu-dev libonig-dev libzip-dev \
     libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
