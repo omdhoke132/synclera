@@ -78,7 +78,7 @@
 </nav>
 
         <div class="sidebar-bottom">
-            <div class="sidebar-foot"><span class="status-dot"></span><span>Local workspace</span><span class="version-tag">v0.3</span></div>
+            <div class="sidebar-foot"><span class="status-dot"></span><span>Synclera workspace</span><span class="version-tag">DEMO</span></div>
         </div>
     </aside>
 
@@ -103,7 +103,7 @@
         </header>
         <div class="content-wrap">
             <div class="page-transition">@yield('content')</div>
-            <footer class="app-footer"><span><strong>Synclera</strong><span class="footer-sep">·</span> Academic intelligence</span><span>Local prototype <span class="footer-sep">•</span> Use fictional data only</span></footer>
+            <footer class="app-footer"><span><strong>Synclera</strong><span class="footer-sep">·</span> Academic intelligence</span><span>Prototype deployment <span class="footer-sep">•</span> Use demonstration data only</span></footer>
         </div>
     </main>
 </div>
