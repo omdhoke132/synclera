@@ -61,7 +61,7 @@
                 </form>
 <div class="auth-privacy"><span class="privacy-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Your academic workspace, protected.</span></div>
                 <a class="btn btn-primary auth-submit"
-                   href="https://drive.google.com/file/d/1JHz7e1kIQsVrQsearZWlHEHpydXd8fnW/view?usp=sharing"
+                   href="https://drive.google.com/file/d/1NwrFkMamlUw8a8oPGisd0X6b_w7XU-4r/view?usp=drive_link"
                    target="_blank"
                    rel="noopener noreferrer"
                    aria-label="Open the Synclera project report in a new tab">
