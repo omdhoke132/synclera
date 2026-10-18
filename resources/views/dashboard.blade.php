@@ -34,7 +34,7 @@
             <span>＋</span> View class sessions
         </a>
 
-        <a class="btn" href="https://drive.google.com/file/d/1JHz7e1kIQsVrQsearZWlHEHpydXd8fnW/view?usp=sharing" target="_blank" rel="noopener noreferrer">
+        <a class="btn" href="https://drive.google.com/file/d/1NwrFkMamlUw8a8oPGisd0X6b_w7XU-4r/view?usp=drive_link" target="_blank" rel="noopener noreferrer">
             <span>↗</span> Project report
         </a>
     </div>
