@@ -23,10 +23,13 @@
 <section class="panel managed-students-panel">
     <div class="panel-heading managed-students-toolbar">
         <div><h2>Student records</h2><p>{{ $students->total() }} records · includes active and inactive profiles</p></div>
-        <form class="search-form" action="{{ route('admin.students.index') }}" method="get">
+        <form class="search-form student-filter-form" action="{{ route('admin.students.index') }}" method="get">
             <input type="search" name="q" value="{{ $search }}" placeholder="Name, email, or student ID…" aria-label="Search student records">
-            <select name="status" aria-label="Filter by profile status"><option value="all" @selected($status === 'all')>All profiles</option><option value="active" @selected($status === 'active')>Active</option><option value="inactive" @selected($status === 'inactive')>Inactive</option></select>
-            <button type="submit" class="btn btn-secondary">Filter</button>
+            <select name="status"><option value="all" @selected($status==='all')>All profiles</option><option value="active" @selected($status==='active')>Active</option><option value="inactive" @selected($status==='inactive')>Inactive</option></select>
+            <select name="semester"><option value="all" @selected($semesterFilter==='all')>All semesters</option>@for($semester=1;$semester<=12;$semester++)<option value="{{ $semester }}" @selected($semesterFilter===(string)$semester)>Semester {{ $semester }}</option>@endfor</select>
+            <select name="section"><option value="all" @selected($sectionFilter==='all')>All sections</option>@foreach($sections as $section)<option value="{{ $section }}" @selected($sectionFilter===$section)>{{ $section }}</option>@endforeach</select>
+            <button type="submit" class="btn btn-secondary">Apply filters</button>
+            @if($search!==''||$status!=='all'||$semesterFilter!=='all'||$sectionFilter!=='all')<a class="btn btn-secondary" href="{{ route('admin.students.index') }}">Reset</a>@endif
         </form>
     </div>
     <div class="table-wrap">
@@ -35,7 +38,7 @@
             <tbody>
             @forelse($students as $student)
                 <tr>
-                    <td><div class="person-cell"><span class="person-avatar avatar-{{ $loop->index % 4 }}">{{ $student->user ? collect(explode(' ', $student->user->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('') : 'ST' }}</span><span><strong>{{ $student->user?->name ?? 'Unlinked account' }}</strong><small>{{ $student->user?->email ?? 'No login account' }}</small></span></div></td>
+                    <td><div class="person-cell"><span class="person-avatar avatar-{{ $loop->index % 4 }}">{{ $student->user ? collect(explode(' ', $student->user->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('') : 'ST' }}</span><span><a class="student-profile-link" href="{{ route('admin.students.show',$student) }}"><strong>{{ $student->user?->name ?? 'Unlinked account' }}</strong></a><small>{{ $student->user?->email ?? 'No login account' }}</small></span></div></td>
                     <td class="muted-cell">{{ $student->student_code }}</td>
                     <td>Sem {{ $student->semester }} · {{ $student->section }}<small class="table-subline">{{ $student->department }}</small></td>
                     <td><span class="enrolment-count">{{ $student->subjects->count() }} assigned</span><small class="table-subline">{{ $student->attendance_records_count }} attendance records</small></td>

@@ -27,16 +27,6 @@ class EnsureUserHasRole
             ]);
         }
 
-        if ($user->role === 'faculty' && ! (bool) $user->is_active) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return redirect()->route('login')->withErrors([
-                'email' => 'This faculty account has been deactivated. Contact an administrator.',
-            ]);
-        }
-
         if (! (bool) $user->is_active) {
             Auth::logout();
             $request->session()->invalidate();

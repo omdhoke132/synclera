@@ -68,6 +68,10 @@
                     <span class="nav-link-copy">Reports & insights</span><span class="nav-active-mark"></span>
                 </a>
                 @endif
+                <a class="nav-link {{ request()->routeIs('corrections.*') ? 'active' : '' }}" href="{{ route('corrections.index') }}"><span class="nav-icon">↺</span><span class="nav-link-copy">Correction requests</span></a>
+            @endif
+            @if(auth()->user()->role === 'student')
+                <a class="nav-link {{ request()->routeIs('student.corrections.*') ? 'active' : '' }}" href="{{ route('student.corrections.index') }}"><span class="nav-icon">↺</span><span class="nav-link-copy">Correction requests</span></a>
             @endif
                     @if(auth()->user()->role === 'admin')
                 <a class="nav-link {{ request()->routeIs('admin.administrators.*') ? 'active' : '' }}" href="{{ route('admin.administrators.index') }}"><span class="nav-icon">♙</span>Administrators</a>

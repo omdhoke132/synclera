@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttendanceRecord;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
@@ -21,11 +22,18 @@ class StudentManagementController extends Controller
         if (! in_array($status, ['all', 'active', 'inactive'], true)) {
             $status = 'all';
         }
+        $semesterFilter = (string) $request->query('semester', 'all');
+        if (! in_array($semesterFilter, array_merge(['all'], array_map('strval', range(1, 12))), true)) $semesterFilter = 'all';
+        $sectionFilter = strtoupper(trim((string) $request->query('section', 'all')));
+        if ($sectionFilter === 'ALL') $sectionFilter = 'all';
+        elseif ($sectionFilter === '' || mb_strlen($sectionFilter) > 10) $sectionFilter = 'all';
 
         $students = Student::query()
             ->with(['user', 'subjects'])
             ->withCount('attendanceRecords')
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($semesterFilter !== 'all', fn ($query) => $query->where('semester', (int) $semesterFilter))
+            ->when($sectionFilter !== 'all', fn ($query) => $query->where('section', $sectionFilter))
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($nested) use ($search): void {
                     $nested->where('student_code', 'like', "%{$search}%")
@@ -40,7 +48,25 @@ class StudentManagementController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('admin.students.index', compact('students', 'search', 'status'));
+        $sections = Student::query()->select('section')->distinct()->orderBy('section')->pluck('section')->filter()->values();
+        return view('admin.students.index', compact('students', 'search', 'status', 'semesterFilter', 'sectionFilter', 'sections'));
+    }
+
+    public function show(Student $student): View
+    {
+        $student->load(['user', 'subjects']);
+        $records = AttendanceRecord::query()->with(['classSession.subject', 'marker'])->where('student_id', $student->id)->orderByDesc('marked_at')->orderByDesc('created_at')->get();
+        $counted = $records->whereIn('status', ['present', 'late', 'absent']);
+        $attended = $counted->whereIn('status', ['present', 'late'])->count();
+        $overallRate = $counted->isNotEmpty() ? round($attended / $counted->count() * 100, 1) : null;
+        $subjectRows = $student->subjects->map(function ($subject) use ($records) {
+            $forSubject = $records->filter(fn ($record) => $record->classSession && (int) $record->classSession->subject_id === (int) $subject->id);
+            $counted = $forSubject->whereIn('status', ['present', 'late', 'absent']);
+            $attended = $counted->whereIn('status', ['present', 'late'])->count();
+            $total = $counted->count();
+            return ['subject'=>$subject, 'attended'=>$attended, 'total'=>$total, 'rate'=>$total ? round($attended / $total * 100, 1) : null, 'target'=>(int) $subject->required_attendance_percent];
+        });
+        return view('admin.students.show', compact('student', 'records', 'counted', 'attended', 'overallRate', 'subjectRows'));
     }
 
     public function create(): View
@@ -146,14 +172,17 @@ class StudentManagementController extends Controller
 
     public function toggleStatus(Student $student): RedirectResponse
     {
-        $student->status = $student->status === 'active' ? 'inactive' : 'active';
-        $student->save();
-
-        return redirect()->route('admin.students.index')->with(
-            'success',
-            $student->status === 'active'
-                ? 'Student profile reactivated. Attendance history was preserved.'
-                : 'Student profile deactivated. Attendance history was preserved.'
-        );
+        DB::transaction(function () use ($student): void {
+            $student->load('user');
+            $student->status = $student->status === 'active' ? 'inactive' : 'active';
+            $student->save();
+            if ($student->user) {
+                $student->user->is_active = $student->status === 'active';
+                $student->user->save();
+            }
+        });
+        return redirect()->route('admin.students.index')->with('success', $student->status === 'active'
+            ? 'Student profile and login reactivated. Attendance history was preserved.'
+            : 'Student profile and login deactivated. Attendance history was preserved.');
     }
 }

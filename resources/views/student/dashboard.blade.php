@@ -8,7 +8,7 @@
         <h1>Hey, <span>{{ auth()->user()->name }}.</span></h1>
         <p class="page-subtitle">Your attendance at a glance, plus a realistic plan for your next step.</p>
     </div>
-    <div class="heading-actions"><span class="date-chip">{{ now()->format('D, d M Y') }}</span></div>
+    <div class="heading-actions"><span class="date-chip">{{ now()->format('D, d M Y') }}</span><a class="btn btn-secondary" href="{{ route('student.corrections.index') }}">Correction requests @if($pendingCorrectionCount>0)({{ $pendingCorrectionCount }} pending)@endif</a></div>
 </div>
 <div class="notice-strip"><span class="notice-spark">✦</span><div><strong>Your next class is a fresh start.</strong><span>Check each subject's attendance and use the recovery planner when you need a clear target.</span></div><span class="notice-tag">MY SPACE</span></div>
 <section class="stats-grid">
@@ -91,13 +91,15 @@
         <p class="tiny-note">Present and late marks count as attended. The estimate assumes every future class is attended; your college's official rules take precedence.</p>
     </section>
 </div>
-<section class="panel directory-panel">
-    <div class="panel-heading"><div><h2>Recent attendance history</h2><p>Your latest recorded attendance marks.</p></div></div>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>DATE</th><th>SUBJECT</th><th>STATUS</th><th>MARKED AT</th></tr></thead><tbody>
-    @forelse($recentRecords as $record)
-        <tr><td>{{ $record->classSession?->session_date?->format('d M Y') ?? '—' }}</td><td>{{ $record->classSession?->subject?->name ?? 'Unknown subject' }}</td><td>@if($record->status === 'present' || $record->status === 'late')<span class="status-badge status-healthy">{{ ucfirst($record->status) }}</span>@else<span class="status-badge status-risk">{{ ucfirst($record->status) }}</span>@endif</td><td>{{ $record->marked_at?->format('d M, H:i') ?? '—' }}</td></tr>
-    @empty<tr><td colspan="4" class="empty-state">No attendance history available yet.</td></tr>@endforelse
-    </tbody></table></div>
-</section>
+<section class="panel upcoming-sessions-panel"><div class="panel-heading"><div><h2>Upcoming classes</h2><p>Scheduled sessions from your enrolled subjects.</p></div><span class="subtle-pill">{{ $upcomingSessions->count() }} upcoming</span></div>
+@if($upcomingSessions->isEmpty())<div class="empty-state">No upcoming classes are scheduled for your enrolled subjects.</div>
+@else<div class="table-wrap"><table class="data-table"><thead><tr><th>DATE</th><th>SUBJECT</th><th>TIME</th><th>FACULTY</th></tr></thead><tbody>
+@foreach($upcomingSessions as $session)<tr><td><strong>{{ $session->session_date->format('D, d M') }}</strong></td><td>{{ $session->subject?->name??'Unknown subject' }}</td><td>{{ substr((string)$session->starts_at,0,5) }}@if($session->ends_at)–{{ substr((string)$session->ends_at,0,5) }}@endif</td><td>{{ $session->faculty?->name??'To be assigned' }}</td></tr>@endforeach
+</tbody></table></div>@endif</section>
+<section class="panel directory-panel"><div class="panel-heading"><div><h2>Recent attendance history</h2><p>Your saved marks. Request a correction if a mark looks incorrect.</p></div><a class="text-link" href="{{ route('student.corrections.index') }}">My requests →</a></div>
+<div class="table-wrap"><table class="data-table"><thead><tr><th>DATE</th><th>SUBJECT</th><th>STATUS</th><th>MARKED AT</th><th>ACTION</th></tr></thead><tbody>
+@forelse($recentRecords as $record)<tr><td>{{ $record->classSession?->session_date?->format('d M Y')??'—' }}</td><td>{{ $record->classSession?->subject?->name??'Unknown subject' }}</td><td>{{ ucfirst($record->status) }}</td><td>{{ $record->marked_at?->format('d M, H:i')??'—' }}</td><td><a class="btn btn-secondary btn-small" href="{{ route('student.corrections.create',$record) }}">Request correction</a></td></tr>
+@empty<tr><td colspan="5" class="empty-state">No attendance history available yet.</td></tr>@endforelse
+</tbody></table></div></section>
 <div class="prototype-warning"><span>ⓘ</span><p><strong>Demo mode:</strong> these are sample records. If you believe a mark is incorrect, contact your faculty; a formal correction workflow is planned for a later phase.</p></div>
 @endsection

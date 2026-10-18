@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttendanceCorrectionRequest;
 use App\Models\AttendanceRecord;
+use App\Models\ClassSession;
 use Illuminate\View\View;
 
 class StudentDashboardController extends Controller
@@ -42,7 +44,12 @@ class StudentDashboardController extends Controller
             ];
         });
 
-        $recentRecords = $records->sortByDesc(fn ($record) => $record->marked_at?->timestamp ?? $record->created_at?->timestamp ?? 0)->take(6);
+        $recentRecords = $records->sortByDesc(fn ($record) => $record->marked_at?->timestamp ?? $record->created_at?->timestamp ?? 0)->take(8);
+        $subjectIds = $student->subjects()->pluck('subjects.id');
+        $upcomingSessions = ClassSession::query()->with(['subject', 'faculty'])->whereIn('subject_id', $subjectIds)
+            ->whereDate('session_date', '>=', now()->toDateString())->where('status', 'scheduled')
+            ->orderBy('session_date')->orderBy('starts_at')->take(6)->get();
+        $pendingCorrectionCount = AttendanceCorrectionRequest::query()->where('student_id', $student->id)->where('status', 'pending')->count();
 
         return view('student.dashboard', [
             'student' => $student,
@@ -51,6 +58,8 @@ class StudentDashboardController extends Controller
             'countedCount' => $counted->count(),
             'subjectRows' => $subjectRows,
             'recentRecords' => $recentRecords,
+            'upcomingSessions' => $upcomingSessions,
+            'pendingCorrectionCount' => $pendingCorrectionCount,
             'atRiskCount' => $subjectRows->filter(fn ($row) => $row['rate'] !== null && $row['rate'] < $row['target'])->count(),
         ]);
     }

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminAccountManagementController;
+use App\Http\Controllers\AttendanceCorrectionController;
+use App\Http\Controllers\CorrectionReviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacultyDashboardController;
 use App\Http\Controllers\FacultyManagementController;
@@ -55,6 +57,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/student/dashboard', [StudentDashboardController::class, 'index'])
         ->middleware(EnsureUserHasRole::class . ':student')->name('student.dashboard');
 
+    Route::middleware(EnsureUserHasRole::class . ':student')->prefix('student/corrections')->name('student.corrections.')->group(function () {
+        Route::get('/', [AttendanceCorrectionController::class, 'index'])->name('index');
+        Route::get('/{attendanceRecord}/create', [AttendanceCorrectionController::class, 'create'])->whereNumber('attendanceRecord')->name('create');
+        Route::post('/{attendanceRecord}', [AttendanceCorrectionController::class, 'store'])->whereNumber('attendanceRecord')->name('store');
+    });
+    Route::middleware(EnsureUserHasRole::class . ':admin,faculty')->prefix('correction-requests')->name('corrections.')->group(function () {
+        Route::get('/', [CorrectionReviewController::class, 'index'])->name('index');
+        Route::patch('/{correctionRequest}', [CorrectionReviewController::class, 'update'])->whereNumber('correctionRequest')->name('update');
+    });
+
     Route::middleware(EnsureUserHasRole::class . ':admin,faculty')->group(function () {
         Route::get('/sessions/create', [SessionsController::class, 'create'])->middleware(EnsureUserHasRole::class . ':admin,faculty')->name('sessions.create');
         Route::post('/sessions', [SessionsController::class, 'store'])->middleware(EnsureUserHasRole::class . ':admin,faculty')->name('sessions.store');
@@ -93,6 +105,7 @@ Route::middleware('auth')->group(function () {
         });
 
         Route::middleware(EnsureUserHasRole::class . ':admin')->prefix('admin/students')->name('admin.students.')->group(function () {
+            Route::get('/{student}', [StudentManagementController::class, 'show'])->whereNumber('student')->name('show');
             Route::get('/', [StudentManagementController::class, 'index'])->name('index');
             Route::get('/create', [StudentManagementController::class, 'create'])->name('create');
             Route::post('/', [StudentManagementController::class, 'store'])->name('store');

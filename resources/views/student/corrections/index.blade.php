@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title','My correction requests') @section('section','Correction requests')
+@section('content')
+<div class="page-heading"><div><div class="eyebrow">STUDENT SELF-SERVICE</div><h1>Attendance <span>correction requests.</span></h1><p class="page-subtitle">Saved marks change only after authorised approval.</p></div><div class="heading-actions"><a class="btn btn-secondary" href="{{ route('student.dashboard') }}">← My attendance</a></div></div>
+@if(session('status'))<div class="cp-flash cp-flash-success" role="status">{{ session('status') }}</div>@endif
+@if($errors->any())<div class="cp-flash cp-flash-error" role="alert"><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
+<section class="panel directory-panel"><div class="panel-heading"><div><h2>My requests</h2><p>{{ $requests->total() }} request(s)</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>DATE</th><th>SUBJECT</th><th>MARK CHANGE</th><th>REASON</th><th>STATUS</th><th>REVIEW</th></tr></thead><tbody>
+@forelse($requests as $item)<tr><td>{{ $item->attendanceRecord?->classSession?->session_date?->format('d M Y')??'—' }}</td><td>{{ $item->attendanceRecord?->classSession?->subject?->name??'Unknown subject' }}</td><td>{{ ucfirst($item->previous_status) }} → {{ ucfirst($item->requested_status) }}</td><td>{{ $item->reason }}</td><td><span class="correction-status correction-status--{{ $item->status }}">{{ ucfirst($item->status) }}</span></td><td>{{ $item->review_note?:($item->reviewed_at?'Reviewed by '.($item->reviewer?->name??'staff'):'Awaiting review') }}</td></tr>@empty<tr><td colspan="6" class="empty-state">No requests submitted yet.</td></tr>@endforelse
+</tbody></table></div><div class="pagination-wrap">{{ $requests->links() }}</div></section>
+@endsection
