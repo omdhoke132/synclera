@@ -29,7 +29,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// Phase 3: convenient bulk status selection for the attendance register.
 document.addEventListener('click', function (event) {
     const button = event.target.closest('[data-attendance-mark-all]');
     if (!button) return;
@@ -41,7 +40,6 @@ document.addEventListener('click', function (event) {
     });
 });
 
-// Phase 3: convenient bulk status selection for the attendance register.
 document.addEventListener('click', function (event) {
     const button = event.target.closest('[data-attendance-mark-all]');
     if (!button) return;
@@ -53,7 +51,6 @@ document.addEventListener('click', function (event) {
     });
 });
 
-// Synclera Phase 5: subject-specific, database-backed recovery planner
 document.addEventListener('DOMContentLoaded', () => {
   const form = document.querySelector('[data-subject-recovery-form]');
   if (!form) return;
@@ -124,8 +121,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSubject();
 });
 
-
-/* SYNCLERA NAV INTERACTIONS v2 — robust mobile drawer for every role */
 (function () {
   'use strict';
   if (window.__syncleraNavigationV2) return;
@@ -146,8 +141,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function setOpen(shell, button, sidebar, open) {
     if (!sidebar) return;
     if (shell && shell.classList) shell.classList.toggle('sidebar-open', open);
-    // Keep compatibility with both the older .sidebar.sidebar-open rule and
-    // the newer .app-shell.sidebar-open .sidebar rule.
     sidebar.classList.toggle('sidebar-open', open);
     if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
     sidebar.setAttribute('aria-hidden', isMobile() && !open ? 'true' : 'false');
@@ -157,7 +150,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.app-shell.sidebar-open, [data-app-shell].sidebar-open').forEach(function (shell) {
       setOpen(shell, shell.querySelector('[data-menu-toggle]'), getSidebar(shell), false);
     });
-    // Fallback when a page contains the shared sidebar without a marked shell.
     document.querySelectorAll('#sidebar.sidebar-open').forEach(function (sidebar) {
       sidebar.classList.remove('sidebar-open');
       sidebar.setAttribute('aria-hidden', isMobile() ? 'true' : 'false');
@@ -217,8 +209,6 @@ document.addEventListener('DOMContentLoaded', () => {
   else syncInitialState();
 })();
 
-
-/* SYNCLERA DARK MODE CONTROLLER v3 */
 (function () {
   'use strict';
   var key = 'synclera-theme';
@@ -245,7 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (persist) { try { localStorage.setItem(key, theme); } catch (e) {} }
   }
   apply(getTheme(), false);
-  // Delegation also works if the header is replaced dynamically by later UI code.
   document.addEventListener('click', function (event) {
     var button = event.target && event.target.closest ? event.target.closest('[data-theme-toggle]') : null;
     if (!button) return;
@@ -255,8 +244,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }, true);
 })();
 
-
-/* SYNCLERA WELCOME ANIMATION CONTROLLER */
 (function () {
   'use strict';
   function initSyncleraWelcome() {
