@@ -19,6 +19,7 @@ class SyncleraSeeder extends Seeder
         $demoPassword = 'omdhokesybcasem3';
 
         $admin = User::query()->where('email', $adminEmail)->first()
+            ?? User::query()->where('email', 'like', 'admin@%.test')->first()
             ?? User::query()->where('role', 'admin')->orderBy('id')->first()
             ?? new User();
 
@@ -41,7 +42,7 @@ class SyncleraSeeder extends Seeder
         $facultyUsers = collect($facultyRows)->map(function (array $row) use ($demoPassword): User {
             $localPart = strstr($row['email'], '@', true);
             $user = User::query()->where('email', $row['email'])->first()
-                ?? User::query()->where('email', 'like', $localPart.'@%')->first()
+                ?? User::query()->where('email', 'like', $localPart.'@%.test')->first()
                 ?? new User();
 
             $user->name = $row['name'];
@@ -97,7 +98,7 @@ class SyncleraSeeder extends Seeder
             $localPart = 'student'.str_pad((string) $number, 2, '0', STR_PAD_LEFT);
             $email = $localPart.'@synclera.test';
             $user = User::query()->where('email', $email)->first()
-                ?? User::query()->where('email', 'like', $localPart.'@%')->first()
+                ?? User::query()->where('email', 'like', $localPart.'@%.test')->first()
                 ?? new User();
 
             $user->name = $firstName.' '.$lastNames[$i];

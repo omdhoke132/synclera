@@ -1,9 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "omdhoke132/synclera",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Synclera academic attendance management application.",
+    "keywords": [
+        "synclera",
+        "attendance",
+        "academic management",
+        "laravel"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.3",

@@ -37,6 +37,7 @@ RUN sed -ri 's!/var/www/html!/var/www/html/public!g' \
        storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
+ENV APP_NAME=Synclera
 ENV APP_ENV=production
 ENV APP_DEBUG=false
 ENV LOG_CHANNEL=stderr
