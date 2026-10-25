@@ -1,47 +1,102 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Synclera — Academic Attendance Management
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Synclera is a Laravel web application for managing academic attendance and related classroom workflows. It provides separate workspaces for administrators, faculty members and students.
 
-## About Laravel
+## Main features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Role-based sign-in for administrators, faculty and students.
+- Management of administrator, faculty and student accounts.
+- Subject and class-session management.
+- Attendance registers with present, late and absent statuses.
+- Student requests to correct an attendance mark, with administrator or faculty review.
+- Role-specific dashboards, attendance reports and report export.
+- Seeded demonstration records for development and evaluation.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Technology
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend:** PHP 8.3+, Laravel 13
+- **Database:** Laravel migrations and Eloquent ORM; the connection is configured in `.env`
+- **Frontend:** Laravel Blade templates, CSS and JavaScript
+- **Frontend tooling:** Vite, Tailwind CSS 4 and the Laravel Vite plugin
+- **Tests:** PHPUnit through Laravel's test runner
 
-## Learning Laravel
+## Run locally
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Prerequisites: PHP 8.3 or later, Composer, Node.js and npm, and a database supported by the configured Laravel connection.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Install PHP dependencies and create the local environment file:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+   ```sh
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
+2. The sample environment uses SQLite. If you keep that setting, create the database file if it does not exist:
 
-## Contributing
+   ```sh
+   touch database/database.sqlite
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   If you use another database, update the relevant `DB_*` values in `.env` and make sure the database exists.
 
-## Code of Conduct
+3. Run the migrations and load the development demonstration data:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```sh
+   php artisan migrate --seed
+   ```
 
-## Security Vulnerabilities
+4. Install and build the frontend dependencies:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```sh
+   npm install
+   npm run build
+   ```
 
-## License
+5. Start the local Laravel server:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   ```sh
+   php artisan serve
+   ```
+
+   Open the local URL printed by Artisan. Keep `.env` and real credentials out of version control.
+
+## Run tests
+
+```sh
+php artisan test
+```
+
+Review the test output before treating a release as verified. The repository includes Laravel example tests, so a passing baseline does not replace feature-specific tests.
+
+## Where to find things
+
+| Area | Location |
+|---|---|
+| HTTP routes | `routes/web.php` |
+| Request handling and application logic | `app/Http/Controllers/` |
+| Role access middleware | `app/Http/Middleware/EnsureUserHasRole.php` |
+| Eloquent models | `app/Models/` |
+| Database structure | `database/migrations/` |
+| Development demo data | `database/seeders/CampusPulseSeeder.php` |
+| Page templates | `resources/views/` |
+| Main browser assets | `public/synclera.css`, `public/synclera.js` |
+| Automated tests | `tests/` |
+
+## Project guides
+
+- [Project overview](docs/PROJECT_OVERVIEW.md)
+- [Folder and code guide](docs/FOLDER_GUIDE.md)
+- [Database design](docs/DATABASE_DESIGN.md)
+- [Features and routes](docs/FEATURES_AND_ROUTES.md)
+
+## Deployment note
+
+The Docker image is configured for production deployment and runs migrations plus `ProductionAdminSeeder` at startup. Configure `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` in the deployment environment. Do not use the demo seeder or its sample accounts as production credentials.
+
+## Important configuration
+
+- `.env.example` is a template; create a private `.env` for local settings.
+- `composer.json` and `composer.lock` describe PHP dependencies.
+- `package.json` and the Vite configuration describe frontend build tooling.
+- Keep credentials and environment-specific values out of commits.
