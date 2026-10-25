@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class SyncleraSeeder extends Seeder
@@ -119,7 +120,15 @@ class SyncleraSeeder extends Seeder
                 ]
             );
 
-            $student->subjects()->syncWithoutDetaching($subjects->pluck('id')->all());
+            $enrollmentTimestamp = now();
+            DB::table('subject_enrollments')->insertOrIgnore(
+                $subjects->map(fn (Subject $subject): array => [
+                    'student_id' => $student->id,
+                    'subject_id' => $subject->id,
+                    'created_at' => $enrollmentTimestamp,
+                    'updated_at' => $enrollmentTimestamp,
+                ])->all()
+            );
             $students->push($student);
         }
 
