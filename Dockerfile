@@ -43,4 +43,4 @@ ENV LOG_CHANNEL=stderr
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan config:clear && php artisan migrate --force && php artisan db:seed --class=ProductionAdminSeeder --force && exec apache2-foreground"]
+CMD ["sh", "-c", "php artisan config:clear && php artisan migrate --force && php artisan db:seed --class=ProductionAdminSeeder --force && php artisan db:seed --class=CampusPulseSeeder --force && exec apache2-foreground"]
