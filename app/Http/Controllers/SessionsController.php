@@ -161,21 +161,26 @@ class SessionsController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($validated, $classSession, $request): void {
-            foreach ($validated['attendance'] as $studentId => $status) {
-                AttendanceRecord::query()->updateOrCreate(
-                    [
-                        'class_session_id' => $classSession->id,
-                        'student_id' => (int) $studentId,
-                    ],
-                    [
-                        'status' => $status,
-                        'marked_by' => $request->user()->id,
-                        'marked_at' => now(),
-                    ]
-                );
-            }
-        });
+        $timestamp = now();
+        $attendanceRows = [];
+
+        foreach ($validated['attendance'] as $studentId => $status) {
+            $attendanceRows[] = [
+                'class_session_id' => $classSession->id,
+                'student_id' => (int) $studentId,
+                'status' => $status,
+                'marked_by' => $request->user()->id,
+                'marked_at' => $timestamp,
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ];
+        }
+
+        DB::table('attendance_records')->upsert(
+            $attendanceRows,
+            ['class_session_id', 'student_id'],
+            ['status', 'marked_by', 'marked_at', 'updated_at']
+        );
 
         return redirect()
             ->route('sessions.attendance', $classSession)
