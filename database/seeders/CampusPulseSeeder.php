@@ -17,7 +17,6 @@ class CampusPulseSeeder extends Seeder
     {
         $adminEmail = 'omdhoke132@gmail.com';
         $demoPassword = 'omdhokesybcasem3';
-        $passwordHash = Hash::make($demoPassword);
 
         $admin = User::query()->where('email', $adminEmail)->first();
         if (! $admin) {
@@ -26,7 +25,7 @@ class CampusPulseSeeder extends Seeder
 
         $admin->name = 'Om Dhoke';
         $admin->email = $adminEmail;
-        $admin->password = $passwordHash;
+        $admin->password = Hash::make($demoPassword);
         $admin->role = 'admin';
         $admin->is_active = true;
         $admin->save();
@@ -40,14 +39,14 @@ class CampusPulseSeeder extends Seeder
             ['email' => 'faculty6@campuspulse.test', 'name' => 'Sameer Jadhav'],
         ];
 
-        $facultyUsers = collect($facultyRows)->map(function (array $row) use ($passwordHash): User {
+        $facultyUsers = collect($facultyRows)->map(function (array $row) use ($demoPassword): User {
             return User::query()->updateOrCreate(
                 ['email' => $row['email']],
                 [
                     'name' => $row['name'],
                     'role' => 'faculty',
                     'is_active' => true,
-                    'password' => $passwordHash,
+                    'password' => Hash::make($demoPassword),
                 ]
             );
         })->values();
@@ -99,7 +98,7 @@ class CampusPulseSeeder extends Seeder
                     'name' => $firstName.' '.$lastNames[$i],
                     'role' => 'student',
                     'is_active' => true,
-                    'password' => $passwordHash,
+                    'password' => Hash::make($demoPassword),
                 ]
             );
 
