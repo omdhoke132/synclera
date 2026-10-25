@@ -11,17 +11,16 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-class CampusPulseSeeder extends Seeder
+class SyncleraSeeder extends Seeder
 {
     public function run(): void
     {
         $adminEmail = 'omdhoke132@gmail.com';
         $demoPassword = 'omdhokesybcasem3';
 
-        $admin = User::query()->where('email', $adminEmail)->first();
-        if (! $admin) {
-            $admin = User::query()->where('email', 'admin@campuspulse.test')->first() ?? new User();
-        }
+        $admin = User::query()->where('email', $adminEmail)->first()
+            ?? User::query()->where('role', 'admin')->orderBy('id')->first()
+            ?? new User();
 
         $admin->name = 'Om Dhoke';
         $admin->email = $adminEmail;
@@ -31,24 +30,28 @@ class CampusPulseSeeder extends Seeder
         $admin->save();
 
         $facultyRows = [
-            ['email' => 'faculty@campuspulse.test', 'name' => 'Aarav Kulkarni'],
-            ['email' => 'faculty2@campuspulse.test', 'name' => 'Meera Shah'],
-            ['email' => 'faculty3@campuspulse.test', 'name' => 'Rohan Deshmukh'],
-            ['email' => 'faculty4@campuspulse.test', 'name' => 'Priya Patil'],
-            ['email' => 'faculty5@campuspulse.test', 'name' => 'Neha Joshi'],
-            ['email' => 'faculty6@campuspulse.test', 'name' => 'Sameer Jadhav'],
+            ['email' => 'faculty@synclera.test', 'name' => 'Aarav Kulkarni'],
+            ['email' => 'faculty2@synclera.test', 'name' => 'Meera Shah'],
+            ['email' => 'faculty3@synclera.test', 'name' => 'Rohan Deshmukh'],
+            ['email' => 'faculty4@synclera.test', 'name' => 'Priya Patil'],
+            ['email' => 'faculty5@synclera.test', 'name' => 'Neha Joshi'],
+            ['email' => 'faculty6@synclera.test', 'name' => 'Sameer Jadhav'],
         ];
 
         $facultyUsers = collect($facultyRows)->map(function (array $row) use ($demoPassword): User {
-            return User::query()->updateOrCreate(
-                ['email' => $row['email']],
-                [
-                    'name' => $row['name'],
-                    'role' => 'faculty',
-                    'is_active' => true,
-                    'password' => Hash::make($demoPassword),
-                ]
-            );
+            $localPart = strstr($row['email'], '@', true);
+            $user = User::query()->where('email', $row['email'])->first()
+                ?? User::query()->where('email', 'like', $localPart.'@%')->first()
+                ?? new User();
+
+            $user->name = $row['name'];
+            $user->email = $row['email'];
+            $user->role = 'faculty';
+            $user->is_active = true;
+            $user->password = Hash::make($demoPassword);
+            $user->save();
+
+            return $user;
         })->values();
 
         $subjectRows = [
@@ -91,16 +94,18 @@ class CampusPulseSeeder extends Seeder
         $students = collect();
         foreach ($firstNames as $i => $firstName) {
             $number = $i + 1;
-            $email = 'student'.str_pad((string) $number, 2, '0', STR_PAD_LEFT).'@campuspulse.test';
-            $user = User::query()->updateOrCreate(
-                ['email' => $email],
-                [
-                    'name' => $firstName.' '.$lastNames[$i],
-                    'role' => 'student',
-                    'is_active' => true,
-                    'password' => Hash::make($demoPassword),
-                ]
-            );
+            $localPart = 'student'.str_pad((string) $number, 2, '0', STR_PAD_LEFT);
+            $email = $localPart.'@synclera.test';
+            $user = User::query()->where('email', $email)->first()
+                ?? User::query()->where('email', 'like', $localPart.'@%')->first()
+                ?? new User();
+
+            $user->name = $firstName.' '.$lastNames[$i];
+            $user->email = $email;
+            $user->role = 'student';
+            $user->is_active = true;
+            $user->password = Hash::make($demoPassword);
+            $user->save();
 
             $student = Student::query()->updateOrCreate(
                 ['student_code' => 'BCA2026'.str_pad((string) $number, 3, '0', STR_PAD_LEFT)],
