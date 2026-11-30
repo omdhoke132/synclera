@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.8.0"
+    }
+  },
+  "routes": [
+    { "src": "/build/(.*)", "dest": "/public/build/$1" },
+    { "src": "/synclera.css", "dest": "/public/synclera.css" },
+    { "src": "/synclera.js", "dest": "/public/synclera.js" },
+    { "src": "/synclera-mark.svg", "dest": "/public/synclera-mark.svg" },
+    { "src": "/favicon.ico", "dest": "/public/favicon.ico" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
+  ]
+}
